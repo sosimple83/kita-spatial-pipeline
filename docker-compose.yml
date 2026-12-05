@@ -17,6 +17,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      default:
 
   api:
     build:
@@ -40,17 +42,25 @@ services:
       - "${API_PORT:-8000}:8000"
     volumes:
       - .:/app
+    networks:
+      default:
+        aliases:
+          - kita-service
 
   appsmith:
     image: index.docker.io/appsmith/appsmith-ce:latest
     container_name: kita_appsmith
     restart: unless-stopped
+    environment:
+      - APPSMITH_ALLOWED_HOSTS=*
     ports:
       - "${APPSMITH_PORT:-8080}:80"
     volumes:
       - ./stacks:/appsmith-stacks
     depends_on:
       - api
+    networks:
+      default:
 
 volumes:
   pgdata:

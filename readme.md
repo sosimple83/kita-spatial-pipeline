@@ -1,194 +1,64 @@
-# 📍 Kommunale Kita-Bedarfs- & Versorgungsanalyse (§ 80 SGB VIII)
+# Kita-Bedarfsplanung Berlin (§ 80 SGB VIII) – Interaktives LOR-Dashboard
 
-[![CI & Code Quality](https://github.com/sosimple83/kita-spatial-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/sosimple83/kita-spatial-pipeline/actions/workflows/ci.yml)
+Interaktives Analyse- und Visualisierungs-Dashboard auf Basis von **Appsmith (Custom Widget)** und **Leaflet** zur räumlichen Untersuchung der Kita-Versorgung in Berlin auf Ebene der **Lebensweltlich orientierten Räume (LOR)**.
 
-[![Python](https://img.shields.io/badge/Python-3.12%2B-blue?logo=python)](https://www.python.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue?logo=postgresql)](https://www.postgresql.org/)
-[![PostGIS](https://img.shields.io/badge/PostGIS-3.4-green?logo=postgis)](https://postgis.net/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-teal?logo=fastapi)](https://fastapi.tiangolo.com/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://www.docker.com/)
-[![License](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
-
-Automatisierte End-to-End-Geodateninfrastruktur zur kleinräumigen Ermittlung von Kita-Bedarfen und Betreuungsquoten in kommunalen Planungsräumen (Lebensweltlich orientierte Räume / LOR Berlin).
-
-Ersetzt manuelle Tabellen-Verschneidungen und fehleranfällige Excel-Abgleiche durch automatisierte OGC-Pipelines, performante PostGIS-Routinen und interaktive Fach-Dashboards.
+> **Hinweis zum Wettbewerb:** Dieses Projekt wurde im Rahmen des Open-Data-Ideenwettbewerbs des Landes Berlin erstellt. Es dient der datengestützten Orientierung und Fachdiskussion auf Grundlage öffentlicher Daten und ersetzt keine behördliche Einzelfall- oder Platzvergabeprüfung.
 
 ---
 
-## 🎯 Fachlicher Hintergrund (Use Case)
+## Was zeigt das Dashboard?
 
-Kommunale Träger der öffentlichen Jugendhilfe sind nach **§ 80 SGB VIII** gesetzlich verpflichtet, eine vorausschauende Bedarfs- und Einrichtungsplanung vorzuhalten. In der Verwaltungspraxis führt dies häufig zu Medienbrüchen und erheblichem personellem Aufwand:
+Klassische Kennzahlen wie eine einzelne Versorgungsquote oder reine Platzsummen verdecken in der Praxis oft strukturelle Engpässe. Das Dashboard stellt deshalb mehrere Perspektiven nebeneinander:
 
-* **Amtliche Geometrien:** Lebensweltlich orientierte Räume (LOR-Planungsräume, Bezirksregionen) liegen als OGC-Dienste oder Vektordaten vor.
-* **Einrichtungsbestände:** Kindertagesstätten, Trägerstrukturen und Platzkapazitäten werden über amtliche WFS-Dienste (GDI Berlin) oder Tabellen gepflegt.
-* **Bevölkerungsdaten:** Alterskohorten (0 bis unter 6 Jahre) stammen aus periodischen Einwohnerregister-Matrizen (EWR).
-
-**Ziel dieser Lösung:** Vollständige Beseitigung manueller Klickarbeit durch automatisierte räumliche Verschneidung (`ST_Contains`), konsistente Datenhaltung in PostGIS und Bereitstellung einer performanten REST-API für Auswertungen und Dashboards.
-
----
-
-## 🏛 Systemarchitektur
-
-```
-┌────────────────────────────────────────────────────────┐
-│                   Amtliche Datenquellen                │
-│  • GDI Berlin WFS (Kitas & Einrichtungen)              │
-│  • Amtliche LOR-Geometrien (Planungsräume EPSG:25833)  │
-│  • Open Data Berlin (EWR-Bevölkerungsstatistiken)      │
-└───────────────────────────┬────────────────────────────┘
-                            │ (Automatisierte ETL-Pipelines)
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│             PostgreSQL 16 + PostGIS 3.4                │
-│  • Geometrie-Validierung & Räumliche Indizes (GiST)    │
-│  • Räumliche Verschneidung (ST_Contains, ST_Transform) │
-│  • Vorberechnete Views für Betreuungsquoten & Defizite │
-└───────────────────────────┬────────────────────────────┘
-                            │
-              ┌─────────────┴─────────────┐
-              ▼                           ▼
-┌───────────────────────────┐ ┌───────────────────────────┐
-│     FastAPI Backend       │ │    Appsmith Low-Code      │
-│ • OpenAPI / Swagger Doku  │ │ • Interaktives Dashboard  │
-│ • Performante GeoJSON API │ │ • Filtern nach Bezirk/LOR │
-│ • Statistische Metriken   │ │ • Exportfähige Tabellen   │
-└───────────────────────────┘ └───────────────────────────┘
-```
+* **1. Die Illusion:** Zeigt die formalen Ist-Plätze (`plaetze_ist`) im LOR – und macht sichtbar, dass viele Plätze nicht automatisch eine ausgeglichene wohnortnahe Versorgung bedeuten.
+* **2. Die Realität:** Stellt **100 % Soll** und **88 % Praxis-Kapazität** (`plaetze_effektiv` bzw. `Math.round(plaetze_ist * 0.88)`) gegenüber und klassifiziert Räume u. a. in *Akutes Defizit*, *Klumpenrisiko*, *Ausgeglichen* und *Pendler-Magnet*.
+* **3. Struktur-Check:** Analysiert die Trägerkonzentration über den **Herfindahl-Hirschman-Index (HHI)**, den Top-Träger sowie größengewichtete Kita-Standorte auf der Karte.
+* **3-fach-Vergleich:** Verdichtet das Zusammenspiel aus Platzbestand, Versorgungsrealität und Struktur-/U3-Druck (z. B. *Doppelter Druck* oder *Viele Plätze, aber Engpass/HHI*).
+* **5. Extremwerte:** Hebt statistische und strukturelle Auffälligkeiten hervor – darunter **Quoten-Ausreißer (> 200 %)**, **Defizit + Struktur-/U3-Druck**, **12-%-Kipp-Kandidaten** sowie **Sonderfälle / Keine Daten** – inklusive Filter-Chips pro Kategorie.
 
 ---
 
-## 🛠 Tech-Stack
+## Zentrale Funktionen
 
-* **Storage & Spatial Core:** PostgreSQL 16 + PostGIS 3.4 (Räumliche Indizes via GiST, Topologie-Prüfungen)
-* **ETL & Data Processing:** Python 3.12+, GeoPandas, Shapely, SQLAlchemy 2.0, Requests
-* **Backend Services:** FastAPI, Pydantic v2, Uvicorn
-* **Orchestrierung:** Docker & Docker Compose
-* **Frontend / Dashboarding:** Appsmith CE (alternativ QGIS Desktop / WebGIS-Clients)
-
----
-
-## 🌐 GDI-DE & OGC-Konformität (Enterprise Architecture)
-
-Die Pipeline wurde gezielt für interoperable Geodateninfrastrukturen (GDI) im kommunalen und Landeskontext konzipiert:
-
-* **Separation of Concerns:** Performante relationale Vektorverarbeitung (`PostGIS 3+`, GiST-Indizierung, metrische Berechnungen strictly in `EPSG:25833`) getrennt von der API-Präsentationslogik.
-* **OGC-Schnittstellenfähigkeit:** Die Datenhaltung ist direkt kompatibel zu deegree, GeoServer und QGIS Server (Bereitstellung als WFS 2.0 / OGC API Features ohne Mapping-Layer).
-* **RFC 7946 GeoJSON Standard:** Alle API-Endpunkte transformieren Koordinaten on-the-fly verlustfrei nach `EPSG:4326` (WGS84) für interoperable Web-Clients.
-* **Transaktionssichere Fachlogik:** Die Grenzraumanalyse (§ 80 SGB VIII) ist als atomare PL/pgSQL Stored Procedure realisiert – keine fehleranfällige clientseitige Puffer-Geometrie-Arithmetik.
-* **Transferierbare Fachmethodik:** Das relationale Verschneidungs- und Normierungsmodell lässt sich 1:1 auf ALKIS-Flurstücksprüfungen (XPlanung) sowie kommunale Wärme- und Schulentwicklungsplanungen übertragen.
+* **Bezirksfilter & Schnellsuche:** Filterung nach Berliner Bezirken (inkl. Bezirksrahmen und Auto-Zoom) sowie Suche nach LOR oder Kita.
+* **Radius-Check (`500 m` / `1.000 m` / `1.500 m`):** Klick auf die Karte zur Abschätzung von Kitas, Ist-Plätzen, gewichteten **U3- und Ü3-Kindern** sowie der **Radius-Versorgungsquote** (100 % Soll und 88 % Praxis).
+* **Top-5-Ranking:** Umschaltbar zwischen **Defizit**, **HHI** und **Ausreißer**, mit Filter **„Nur Kieze mit > 0 Kindern“** und Direkt-Sprung zum ausgewählten LOR.
+* **Kiez-Steckbrief:** Zeigt Kinderzahlen (`0–6 J.`, U3/Ü3-Balken), die 3-stufige Kennzahlen-Matrix, Top-Träger, eine **einklappbare Liste der Kitas im LOR** sowie einen Button zum Kopieren der Zusammenfassung.
+* **Daten-Export & UI-Steuerung:** Export der aktuellen Auswahl als **CSV** oder **GeoJSON**, Ein-/Ausblenden von Menüs und Gebiets-Summary sowie ein **„Leeren“**-Button zum Zurücksetzen von Filtern und Auswahl.
 
 ---
 
-## 📂 Projektstruktur
+## Methodik & Datenhinweise
 
-```text
-├── .env.example              # Vorlage für Umgebungsvariablen
-├── .gitignore                # Ausschluss von Rohdaten, Dumps & Credentials
-├── docker-compose.yml        # Multi-Container-Setup (PostGIS, FastAPI, Appsmith)
-├── README.md                 # Projektdokumentation
-├── requirements.txt          # Python-Abhängigkeiten
-├── 01_schema.sql             # Datenbankschema & Tabellendefinitionen
-├── check_db.py               # Diagnoseskript für Datenbankverbindung
-├── data/                     # Lokaler Rohdaten-Speicher (via .gitignore ignoriert)
-│   ├── Planungsraum.json
-│   ├── kitas.geojson
-│   ├── kitaliste-nov-2025.xlsx
-│   └── EWR_L21_202512E_Matrix.csv
-├── scripts/                  # ETL- & Migrations-Pipelines
-│   ├── import_planungsraeume.py
-│   ├── import_wfs_kitas.py
-│   └── import_data.py
-└── service/                  # FastAPI Microservice
-    ├── Dockerfile
-    ├── main.py
-    └── database.py
-```
+* **88-%-Praxis-Annahme:** Berücksichtigt, dass nominelle Kapazitäten im Alltag (z. B. durch Personalausfälle, Eingewöhnung, Krankheitsstände oder Belegungsstrukturen) nicht dauerhaft zu 100 % wirksam sind.
+* **Einordnung von `0,0 %` und kleinen Kinderzahlen:**
+  * `0,0 % (0 Pl.)` bedeutet, dass im betrachteten LOR aktuell keine eigenen Kita-Plätze erfasst sind (Versorgung über Nachbarräume kann dennoch stattfinden).
+  * Bei sehr kleinen Kinderzahlen (z. B. `< 30` Kinder `0–6 J.`) wirken sich einzelne Kinder oder kleine Platzänderungen überproportional stark auf Prozentwerte aus.
+* **Textbereinigung (`cleanText`):** Glättet bekannte Encoding-/Mojibake-Artefakte in Eingabefeldern (z. B. Umlaute und Sonderzeichen in Namen), empfiehlt aber parallel eine saubere UTF-8-Haltung in den vorgelagerten Daten.
 
 ---
 
-## 🚀 Quickstart & Lokales Setup
+## Verwendete Datenquellen
 
-### 1. Repository klonen & Konfiguration anlegen
+Bitte vor der finalen Einreichung die konkreten `daten.berlin.de`-URLs und ggf. ergänzende Quellen ergänzen:
 
-```bash
-git clone https://github.com/sosimple83/kita-spatial-pipeline.git
-cd kita-spatial-pipeline
-
-# Konfigurationsdatei aus Vorlage erzeugen
-cp .env.example .env
-```
-
-Passe bei Bedarf die Verbindungsparameter in der `.env` an:
-
-```dotenv
-POSTGRES_DB=kitaplanung
-POSTGRES_USER=gis_admin
-POSTGRES_PASSWORD=streng_geheim_aendern
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5433
-API_PORT=8000
-APPSMITH_PORT=8080
-```
-
-### 2. Container-Infrastruktur starten
-
-```bash
-docker compose up -d --build
-```
-
-Dienste sind erreichbar unter:
-* **FastAPI Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
-* **Appsmith UI:** [http://localhost:8080](http://localhost:8080)
-* **PostgreSQL / PostGIS:** `localhost:5433` (User: `gis_admin`, DB: `kitaplanung`)
-
-### 3. Geodaten & amtliche Register laden
-
-Führe die ETL-Skripte lokal aus (oder binde sie in periodische Cron-/Orchestrierungs-Jobs ein):
-
-```bash
-# Virtuelle Python-Umgebung einrichten
-python3 -m venv .venv
-source .venv/bin/activate  # Unter Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# 1. LOR-Planungsräume transformieren (EPSG:25833) & nach PostGIS laden
-python scripts/import_planungsraeume.py
-
-# 2. Amtlichen WFS der Kita-Standorte (GDI Berlin) synchronisieren
-python scripts/import_wfs_kitas.py
-
-# 3. Kitaliste & EWR-Bevölkerungsmatrix verarbeiten
-python scripts/import_data.py
-```
+* **LOR / Planungsräume & Demografie (Kinder 0–6 J., U3/Ü3):** `[Link zum Datensatz auf daten.berlin.de ergänzen]`
+* **Kita-Standorte, Träger & Plätze:** `[Link zum Datensatz auf daten.berlin.de ergänzen]`
+* **Weitere Datenquellen / Aufbereitungsskripte:** `[Falls genutzt, hier verlinken und Lizenz nennen]`
+* **Basiskarte:** Leaflet mit Esri World Light Gray Base (`https://server.arcgisonline.com/...`) bzw. OpenStreetMap-Fallback.
 
 ---
 
-## 📊 API-Spezifikation (Auszug)
+## Setup in Appsmith (Custom Widget)
 
-| Methode | Endpunkt | Beschreibung |
-| :--- | :--- | :--- |
-| `GET` | `/api/v1/planungsraeume` | Liefert Planungsräume als GeoJSON FeatureCollection inkl. aggregierter Platzzahlen. |
-| `GET` | `/api/v1/kitas` | Liefert Kita-Standorte (filterbar nach LOR-Schlüssel `plr_id` oder Bezirk). |
-| `GET` | `/api/v1/stats/versorgung` | Berechnet Versorgungsquoten (Plätze vs. Altersgruppe 0 bis <6 Jahre) pro Planungsraum. |
-| `GET` | `/health` | Status-Prüfung für Container-Monitoring und Orchestrierung. |
+1. In Appsmith ein **Custom Widget** auf der gewünschten Seite anlegen.
+2. Den Code aus den Projektdateien (HTML, CSS, JavaScript) in die jeweiligen Tabs des Custom Widgets einfügen.
+3. Im **Default Model** (bzw. angebundenen Datenmodell) die Objekte/JSON-Strukturen `planungsraeume` und `kitas` bereitstellen.
+4. Über `appsmith.onModelChange((newModel) => renderData(newModel))` aktualisiert sich die Karte automatisch bei Datenänderungen.
 
 ---
 
-## 🔒 IT-Sicherheit & Datenschutz
+## Einsatz von KI-Werkzeugen & Lizenz
 
-* **Keine Speicherung personenbezogener Daten:** Die Plattform verarbeitet ausschließlich aggregierte statistische Daten auf Planungsraumebene (LOR).
-* **OGC- & BSI-Konformität:** Standardisierte Schnittstellen (OGC API Features / WFS), offene Vektorformate und containerisierte Isolation.
-* **Kein Vendor-Lock-in:** 100 % quelloffener Stack (FOSSGIS) nach den Grundsätzen von *Public Money, Public Code*.
-
----
-
-## 👤 Kontakt & Engineering
-
-**Philip Emmanuel Tobey**  
-*GIS Solution Architect & Python Developer*  
-*Spezialisiert auf Geodaten-Pipelines, PostGIS-Architektur und kommunale Fachverfahren.*
-
-* **Website:** [qgis-profi.de](https://qgis-profi.de) / [tobeygis.de](https://tobeygis.de)
-* **LinkedIn:** [linkedin.com/in/philip-emmanuel-tobey](https://www.linkedin.com/in/philip-emmanuel-tobey/)
-* **GitHub:** [@sosimple83](https://github.com/sosimple83)
-* **E-Mail:** info@tobeygis.de
+* **KI-Einsatz (gemäß Ziffer 6 der Wettbewerbsbedingungen):** Bei der Entwicklung, Strukturierung, Code-Erstellung und Dokumentation wurden KI-Werkzeuge unterstützend eingesetzt. Fragestellung, fachliche Einordnung (§ 80 SGB VIII), Auswahl der Kennzahlen und Prüfung der Ergebnisse erfolgten eigenverantwortlich.
+* **Lizenz:** Dieses Software-Projekt steht unter der **MIT-Lizenz** (siehe `LICENSE`).

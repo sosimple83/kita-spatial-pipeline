@@ -1,24 +1,35 @@
-# Python & Virtualenv
+# Betriebssystem & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Umgebungsvariablen & Zugangsdaten
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Lokale Docker-/Appsmith-/Datenbank-Stände & Rohdaten
+stacks/
+data/
+*.xlsx
+*.csv
+*.geojson
+*.gpkg
+*.sqlite
+*.db
+data/raw/
+data/tmp/
+
+# Abhängigkeiten & Build-Artefakte
+node_modules/
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-*.egg-info/
-
-# Umgebungsvariablen
-.env
-
-# Geodaten & Rohdaten
-*.csv
-*.xlsx
-*.xls
-*.json
-*.geojson
-data/
-db/pgdata/
-stacks/
-
-# System / IDE
-.DS_Store
-.idea/
-.vscode/
+dist/
+build/
