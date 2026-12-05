@@ -33,3 +33,10 @@ __pycache__/
 *.py[cod]
 dist/
 build/
+
+# Präsentation & Antrag
+präsi/
+antrag/
+```[cite: 3]
+
+Falls beide Ordner schon im Git-Repository eingecheckt waren, löschst du sie im Projektordner mit `git rm -r --cached präsi/ antrag/` aus dem Index (deine lokalen Dateien bleiben erhalten) und committest danach die `.gitignore`.
