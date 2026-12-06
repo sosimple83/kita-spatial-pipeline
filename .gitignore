@@ -15,9 +15,10 @@ secrets/
 *.pem
 *.key
 
-# Lokale Docker-/Appsmith-/Datenbank-Stände & Rohdaten
+# Lokale Docker-/Appsmith-/Datenbank-Staende & Rohdaten
 stacks/
 data/
+db/*.json
 *.xlsx
 *.csv
 *.geojson
@@ -27,16 +28,13 @@ data/
 data/raw/
 data/tmp/
 
-# Abhängigkeiten & Build-Artefakte
+# Abhaengigkeiten & Build-Artefakte
 node_modules/
 __pycache__/
 *.py[cod]
 dist/
 build/
 
-# Präsentation & Antrag
-präsi/
+# Praesentation & Antrag
+praesi/
 antrag/
-```[cite: 3]
-
-Falls beide Ordner schon im Git-Repository eingecheckt waren, löschst du sie im Projektordner mit `git rm -r --cached präsi/ antrag/` aus dem Index (deine lokalen Dateien bleiben erhalten) und committest danach die `.gitignore`.db/*.json
