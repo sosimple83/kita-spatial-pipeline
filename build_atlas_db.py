@@ -12,7 +12,7 @@ DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "5433")
 DB_NAME = os.getenv("POSTGRES_DB", "kitaplanung")
 DB_USER = os.getenv("POSTGRES_USER", "gis_admin")
-DB_PASS = os.getenv("POSTGRES_PASSWORD", "geosecret2026")
+DB_PASS = os.getenv("POSTGRES_PASSWORD", "change_me_in_env")
 DB_URL = f"postgresql+psycopg://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
 # Hauptverzeichnis, in dem auch kitaliste-nov-2025.xlsx und EWR_L21_202512E_Matrix.csv liegen

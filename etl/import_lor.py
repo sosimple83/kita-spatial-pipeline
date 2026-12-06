@@ -7,7 +7,7 @@ def run_import(csv_path: str = None):
     db_port = os.getenv("DB_PORT", "5432")
     db_name = os.getenv("POSTGRES_DB", "kitaplanung")
     db_user = os.getenv("POSTGRES_USER", "gis_admin")
-    db_pass = os.getenv("POSTGRES_PASSWORD", "geosecret2026")
+    db_pass = os.getenv("POSTGRES_PASSWORD", "change_me_in_env")
     
     conn = psycopg2.connect(f"dbname={db_name} user={db_user} password={db_pass} host={db_host} port={db_port}")
     cur = conn.cursor()

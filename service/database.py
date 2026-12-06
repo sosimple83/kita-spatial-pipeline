@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", 
-    "postgresql+psycopg2://gis_admin:geosecret2026@db:5432/kitaplanung"
+    "postgresql+psycopg2://gis_admin:change_me_in_env@db:5432/kitaplanung"
 )
 
 # Erzwinge UTF-8 Encoding bei jedem Verbindungsaufbau zur PostGIS-Datenbank
