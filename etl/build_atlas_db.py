@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 from pathlib import Path
 import geopandas as gpd
@@ -58,3 +58,4 @@ def load_lor_geometries() -> gpd.GeoDataFrame:
         gdf.to_crs(epsg=4326).to_file(LOR_PATH, driver="GeoJSON")
 
     if gdf.crs is None:
+        gdf = gdf.set_crs(epsg=25833)
