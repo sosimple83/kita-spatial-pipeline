@@ -1,0 +1,73 @@
+# Kita-Bedarfsplanung Berlin (§ 80 SGB VIII) – Interaktives LOR-Dashboard
+
+Live Demo: -> https://appsmith.qgis-profi.de/app/opendata-wettbewerb/page1-6b14a06f56db8eec38cef018
+
+Interaktives Analyse- und Visualisierungs-Dashboard auf Basis von **Appsmith (Custom Widget)** und **Leaflet** zur räumlichen Untersuchung der Kita-Versorgung in Berlin auf Ebene der **Lebensweltlich orientierten Räume (LOR)**.
+
+> **Hinweis zum Wettbewerb:** Dieses Projekt wurde im Rahmen des Open-Data-Ideenwettbewerbs des Landes Berlin erstellt. Es dient der datengestützten Orientierung und Fachdiskussion auf Grundlage öffentlicher Daten und ersetzt keine behördliche Einzelfall- oder Platzvergabeprüfung.
+
+## Warum dieses Dashboard? (Steuerungs- & Grenzfragen nach § 80 SGB VIII)
+
+In der Berliner Steuerung und Berichterstattung nach § 80 SGB VIII laufen administrative Zuschnitte, nominale Platzsummen und der Kita-Alltag häufig aneinander vorbei:
+
+1. **Bezirks- und Kiezgrenzen vs. reale Mobilität:** Familien orientieren sich im Alltag an Lebenswegen, Arbeitswegen und Nachbarkiezen statt starr an administrativen Grenzen. Der Radius-Check (`500 / 1.000 / 1.500 m`) sowie die Einordnung von Pendler-Magneten bzw. Spezialangeboten (`> 200 %`) helfen dabei, grenzüberschreitende Effekte mitzudenken.
+
+2. **„Auf dem Papier versorgt“ vs. „Im Alltag belastbar“ (`88 %` Praxis & `12-%-Kipp-Kandidaten`):** Formale Platzkapazitäten bilden Alltagseffekte wie Ausfälle, Eingewöhnung oder Gruppenstrukturen nicht unmittelbar ab. Räume, die bei `100 %` Soll noch unauffällig wirken, bei `88 %` Praxis-Kapazität aber kippen, sind wichtige Frühwarnsignale.
+
+3. **Platzmenge vs. Resilienz (`HHI` & `U3/Ü3`-Struktur):** Zwei Kieze mit ähnlicher Quote können strukturell sehr unterschiedlich verwundbar sein – etwa durch Trägerkonzentration (`HHI`) oder altersstrukturellen Druck (`U3`/`Ü3`).
+
+4. **Echter Engpass vs. statistischer Sonderfall:** Räume ohne eigene Kita-Plätze (`0,0 %`) oder mit sehr kleinen Kinderzahlen (`< 30`) werden gesondert eingeordnet, damit kleine Nenner oder Nachbarraum-Effekte nicht vorschnell fehlgedeutet werden.
+
+## Die 5 Analyse-Perspektiven
+
+* **1. Die Illusion:** Zeigt die nominalen Ist-Plätze (`plaetze_ist`) im LOR und macht sichtbar, dass reine Platzsummen nicht automatisch eine wohnortnahe Versorgung im Alltag bedeuten.
+
+* **2. Die Realität:** Stellt formale Plätze und die effektive Praxis-Kapazität (`88 %` / `plaetze_effektiv`) gegenüber und klassifiziert Räume u. a. als *Akutes Defizit*, *Klumpenrisiko*, *Pendler-Magnet* oder *Ausgeglichen*.
+
+* **3. Struktur-Check:** Analysiert die Trägerkonzentration über den **Herfindahl-Hirschman-Index (HHI)**, den Top-Träger sowie größen gewichtete Kita-Standorte auf der Karte.
+
+* **3-fach-Vergleich:** Verdichtet das Zusammenspiel aus Platzbestand, Versorgungsrealität und Struktur-/U3-Druck.
+
+* **5. Extremwerte:** Hebt Auffälligkeiten über Filter-Chips hervor – darunter **Quoten-Ausreißer (`> 200 %`)**, **Defizit + Struktur-/U3-Druck**, **12-%-Kipp-Kandidaten** sowie **Sonderfälle (`0 Plätze` / `< 30` Kinder)**.
+
+## Ansichten & Screenshots
+
+> *Hinweis:* Die folgenden Bildpfade setzen voraus, dass die Screenshots `2.jpg`, `6.jpg` und `10.jpg` im Repository-Verzeichnis liegen (ggf. Pfad an euren Ordner anpassen).
+
+### 1. Nominelle Platz- und Zähldaten-Sicht (`1. Die Illusion`)
+
+![1. Die Illusion – Nominelle Ist-Plätze auf LOR-Ebene](2.jpg)
+
+### 2. Extremwerte & Filter-Chips (`5. Extremwerte`)
+
+![5. Extremwerte – Ausreißer, 12-%-Kipp-Kandidaten und Sonderfälle](6.jpg)
+
+### 3. Bezirksfilter, Kita-Popup & Kiez-Steckbrief (`2. Die Realität`)
+
+![2. Die Realität – Bezirksfilter, Kita-Details und Kiez-Steckbrief](10.jpg)
+
+## Zentrale Funktionen
+
+* **Bezirksfilter & Suchfunktion:** Schnelles Filtern nach Berliner Bezirken sowie Suchen nach Kiezen (LOR) oder Kitas.
+
+* **Praxis-Realität (`88 %`) & Kita-Standorte:** Zuschaltbare Praxis-Kapazität sowie größengewichtete Kita-Marker inklusive Detail-Popups.
+
+* **Top-5-Kieze & Kiez-Steckbrief:** Kennzahlen zum ausgewählten Kiez (inkl. Kinder `0–6 J.`, `U3`/`Ü3`, Soll vs. `88 %` Praxis, HHI, Kitas im LOR) sowie Kopierfunktion für den Steckbrief.
+
+* **Radius-Check (`500 / 1.000 / 1.500 m`) & Export:** Räumliche Umkreisbetrachtung sowie Export von Auswahl-/Kiezdaten als **CSV** oder **GeoJSON**.
+
+## Technische Struktur & Datenquellen
+
+* **Frontend / Custom Widget:** Appsmith Custom Widget mit Leaflet (`frontend/custom-widget/widget.html`, `widget.css`, `widget.js`).
+
+* **Datenverarbeitung & Backend:** Python-ETL/Skripte, PostgreSQL/PostGIS sowie GeoJSON-/Tabellen-Export.
+
+* **Offene Datenquellen:** Verwendet werden offene Datensätze von `daten.berlin.de` (Kita-Verzeichnis & WFS, LOR-Planungsräume, Einwohner-/Kinderdaten nach LOR) sowie Hintergrundkarten/Kartendienste (u. a. OpenStreetMap / CartoDB / Esri – jeweils unter deren offenen Lizenzen wie ODbL bzw. CC BY).
+
+## Lizenzen & KI-Hinweis
+
+* **Quellcode-Lizenz:** [MIT License](LICENSE)
+
+* **Inhalts-Lizenz:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+* **Hinweis zum Einsatz generativer KI:** Bei Entwicklung, Strukturierung, Code, Infografiken, Video-Skripten und Dokumentationsentwürfen wurden KI-Werkzeuge (inkl. NotebookLM) unterstützend eingesetzt; Fragestellung, Kennzahlenlogik (§ 80 SGB VIII), fachliche Einordnung und Ergebnisprüfung erfolgten eigenverantwortlich.
