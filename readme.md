@@ -2,9 +2,9 @@
 
 Live Demo: -> https://appsmith.qgis-profi.de/app/opendata-wettbewerb/page1-6b14a06f56db8eec38cef018
 
-![1. Die Illusion – Gesamt-Berlin](2.jpg)
-![5. Extremwerte und Filter-Chips](6.jpg)
-![Kiez-Steckbrief und Kita-Popup im Bezirk](10.jpg)
+![1. Die Illusion – Gesamt-Berlin](2.png)
+![5. Extremwerte und Filter-Chips](6.png)
+![Kiez-Steckbrief und Kita-Popup im Bezirk](10.png)
 
 Interaktives Analyse- und Visualisierungs-Dashboard auf Basis von **Appsmith (Custom Widget)** und **Leaflet** zur räumlichen Untersuchung der Kita-Versorgung in Berlin auf Ebene der **Lebensweltlich orientierten Räume (LOR)**.
 
