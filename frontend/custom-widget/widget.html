@@ -1,0 +1,151 @@
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div class="app-shell">
+  <button
+    type="button"
+    id="toggleControlPanelBtn"
+    class="panel-toggle-btn"
+    aria-expanded="true"
+    aria-controls="controlPanel"
+    title="Steuerleiste ein- oder ausklappen"
+  >
+    <span id="controlToggleIcon">◀</span>
+    <span class="panel-toggle-label">Menü</span>
+  </button>
+
+  <main class="map-stage">
+    <div id="map" role="region" aria-label="Karte der Kita-Bedarfsplanung Berlin auf LOR-Ebene"></div>
+
+    <div class="map-top-overlay">
+      <div class="top-tabs-row">
+        <div class="tab-bar" role="tablist" aria-label="Analyse-Perspektiven">
+          <button type="button" class="tab-btn" data-tab="illusion" role="tab" aria-selected="false">
+            1. Die Illusion
+          </button>
+          <button type="button" class="tab-btn active" data-tab="realitaet" role="tab" aria-selected="true">
+            2. Die Realität
+          </button>
+          <button type="button" class="tab-btn" data-tab="struktur" role="tab" aria-selected="false">
+            3. Struktur-Check
+          </button>
+          <button type="button" class="tab-btn" data-tab="vergleich" role="tab" aria-selected="false">
+            3-fach-Vergleich
+          </button>
+          <button type="button" class="tab-btn" data-tab="extremwerte" role="tab" aria-selected="false">
+            5. Extremwerte
+          </button>
+        </div>
+      </div>
+
+      <div id="extremFilterBar" class="extrem-filter-bar" style="display: none;">
+        <span class="extrem-filter-label">Filter:</span>
+        <button type="button" class="chip-filter active" data-ext-filter="all">Alle</button>
+        <button type="button" class="chip-filter" data-ext-filter="quoten_ausreisser">&gt; 200 %</button>
+        <button type="button" class="chip-filter" data-ext-filter="defizit_druck">Defizit + Druck</button>
+        <button type="button" class="chip-filter" data-ext-filter="kipp_kandidat">12-%-Kipp</button>
+        <button type="button" class="chip-filter" data-ext-filter="sonderfall">Sonderfall</button>
+      </div>
+
+      <div id="areaSummaryBar" class="area-summary-bar" aria-live="polite"></div>
+    </div>
+
+    <div id="kiezBox" class="kiez-box" style="display: none;" aria-live="polite"></div>
+
+    <div id="legend" class="legend" aria-label="Kartenlegende"></div>
+  </main>
+
+  <aside id="controlPanel" class="control-panel" aria-label="Filter und Auswertungen">
+    <div class="panel-header">
+      <h2 class="panel-title">Kita-Bedarfsplanung (§ 80 SGB VIII)</h2>
+      <button type="button" id="resetFiltersBtn" class="reset-btn" title="Alle Filter und Auswahl zurücksetzen">
+        Filter leeren
+      </button>
+    </div>
+
+    <div class="control-group">
+      <label for="bezirkFilter" class="control-label">Bezirk</label>
+      <select id="bezirkFilter" class="control-select">
+        <option value="">Alle Bezirke (Berlin)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="quickSearch" class="control-label">Kiez oder Kita suchen</label>
+      <input
+        type="search"
+        id="quickSearch"
+        class="control-input"
+        list="searchSuggestions"
+        placeholder="z. B. Hakenfelde oder Kita..."
+        autocomplete="off"
+      />
+      <datalist id="searchSuggestions"></datalist>
+    </div>
+
+    <div class="control-group" id="realitaetControl">
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleRealitaet" />
+        <span>Praxis-Realität (88 % Kapazität)</span>
+      </label>
+    </div>
+
+    <div class="control-group">
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleKitas" checked />
+        <span>Kita-Standorte anzeigen</span>
+      </label>
+    </div>
+
+    <div class="panel-section">
+      <button
+        type="button"
+        class="section-toggle"
+        data-collapse-target="rankingBody"
+        aria-expanded="false"
+      >
+        <span>Top-5 Kieze</span>
+        <span class="caret">+</span>
+      </button>
+      <div id="rankingBody" class="section-body" style="display: none;">
+        <div class="rank-mode-bar" role="group" aria-label="Ranking-Kriterium">
+          <button type="button" class="rank-btn active" data-rank-mode="defizit">Defizit</button>
+          <button type="button" class="rank-btn" data-rank-mode="hhi">HHI</button>
+          <button type="button" class="rank-btn" data-rank-mode="ausreisser">Ausreißer</button>
+        </div>
+
+        <label class="checkbox-row compact-check">
+          <input type="checkbox" id="toggleOnlyKids" checked />
+          <span>Nur Kieze mit &gt; 0 Kindern</span>
+        </label>
+
+        <div id="topRankingList" class="ranking-list"></div>
+
+        <p class="ranking-footnote">
+          0,0 % (0 Pl.) = kein eigenes Angebot im LOR; kleine Kinderzahlen (&lt; 30) verzerren Quoten stärker.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <button
+        type="button"
+        class="section-toggle"
+        data-collapse-target="exportBody"
+        aria-expanded="false"
+      >
+        <span>Auswahl exportieren</span>
+        <span class="caret">+</span>
+      </button>
+      <div id="exportBody" class="section-body" style="display: none;">
+        <div class="export-actions">
+          <button type="button" id="exportCsvBtn" class="export-btn">CSV</button>
+          <button type="button" id="exportGeoJsonBtn" class="export-btn">GeoJSON</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
